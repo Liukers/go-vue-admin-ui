@@ -112,6 +112,9 @@
             </template>
           </template>
         </el-table-column>
+        <template #empty>
+          <el-empty description="暂无数据" />
+        </template>
       </el-table>
 
       <div class="pagination-container">
@@ -145,7 +148,7 @@
               :disabled="!!formData.id"
             />
           </el-form-item>
-          <el-form-item label="密码" prop="password" :required="!formData.id">
+          <el-form-item v-if="!formData.id" label="密码" prop="password">
             <el-input
               v-model="formData.password"
               type="password"
@@ -170,10 +173,10 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="手机号">
+          <el-form-item label="手机号" prop="phone">
             <el-input v-model="formData.phone" placeholder="请输入手机号" />
           </el-form-item>
-          <el-form-item label="邮箱">
+          <el-form-item label="邮箱" prop="email">
             <el-input v-model="formData.email" placeholder="请输入邮箱" />
           </el-form-item>
           <el-form-item label="状态">
@@ -197,7 +200,7 @@ import { ref, reactive, onMounted } from "vue";
 import { message } from "@/utils/message";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { useCrudPage } from "@/hooks/useCrudPage";
-import { REGEXP_PWD } from "@/utils/formRules";
+import { REGEXP_PWD, phone, email } from "@/utils/formRules";
 import {
   getUserList,
   createUser,
@@ -262,15 +265,11 @@ const rules: FormRules = {
       message: "请输入密码",
       trigger: "blur",
       validator: (rule, value, callback) => {
-        if (formData.id && (!value || value === "")) {
-          callback();
-          return;
-        }
-        if (!formData.id && (!value || value === "")) {
+        if (!value || value === "") {
           callback(new Error("请输入密码"));
           return;
         }
-        if (value && !REGEXP_PWD.test(value)) {
+        if (!REGEXP_PWD.test(value)) {
           callback(
             new Error("密码格式应为8-18位数字、字母、符号的任意两种组合")
           );
@@ -280,7 +279,9 @@ const rules: FormRules = {
       }
     }
   ],
-  roleId: [{ required: true, message: "请选择角色", trigger: "change" }]
+  roleId: [{ required: true, message: "请选择角色", trigger: "change" }],
+  phone: phone(),
+  email: email()
 };
 
 const columns = [

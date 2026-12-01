@@ -1,4 +1,5 @@
 // 屏蔽浏览器插件导致的错误（如翻译插件、密码管理器等）
+// 只按插件文件名过滤，勿按错误消息内容过滤（会吞掉项目自身的真实错误）
 window.addEventListener("error", event => {
   const errorMsg = event.message || "";
   const filename = event.filename || "";
@@ -6,8 +7,7 @@ window.addEventListener("error", event => {
   if (
     filename.includes("content.bundle.js") ||
     filename.includes("content_script") ||
-    filename.includes("chrome-extension") ||
-    (errorMsg.includes("setAttribute") && filename === "")
+    filename.includes("chrome-extension")
   ) {
     event.preventDefault();
     if (import.meta.env.DEV) {
@@ -20,10 +20,7 @@ window.addEventListener("error", event => {
 // 捕获未处理的 Promise 错误
 window.addEventListener("unhandledrejection", event => {
   const errorMsg = String(event.reason);
-  if (
-    errorMsg.includes("setAttribute") ||
-    errorMsg.includes("content.bundle.js")
-  ) {
+  if (errorMsg.includes("content.bundle.js")) {
     event.preventDefault();
     if (import.meta.env.DEV) {
       console.warn("[Plugin Error Filtered]", errorMsg);
