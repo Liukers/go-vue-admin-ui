@@ -58,9 +58,7 @@
         >
           <template #default="{ row }">
             <template v-if="col.slot === 'status'">
-              <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-                {{ row.status === 1 ? "启用" : "禁用" }}
-              </el-tag>
+              <DictTag :list="sys_role_status" :value="row.status" />
             </template>
             <template v-else-if="col.slot === 'operation'">
               <el-button
@@ -154,8 +152,13 @@
           </el-form-item>
           <el-form-item label="状态">
             <el-radio-group v-model="formData.status">
-              <el-radio :value="1">启用</el-radio>
-              <el-radio :value="2">禁用</el-radio>
+              <el-radio
+                v-for="d in sys_role_status"
+                :key="d.value"
+                :value="Number(d.value)"
+              >
+                {{ d.label }}
+              </el-radio>
             </el-radio-group>
           </el-form-item>
         </el-form>
@@ -198,6 +201,8 @@ import { ref, reactive, nextTick } from "vue";
 import { message } from "@/utils/message";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { useCrudPage } from "@/hooks/useCrudPage";
+import { useDict } from "@/hooks/useDict";
+import DictTag from "@/components/DictTag/index.vue";
 import {
   getRoleList,
   createRole,
@@ -220,6 +225,9 @@ import MenuIcon from "~icons/ep/menu";
 defineOptions({ name: "SystemRole" });
 
 const keyword = ref("");
+
+// 状态选项/标签颜色均来自数据字典 sys_role_status
+const { sys_role_status } = useDict("sys_role_status");
 
 const {
   loading,

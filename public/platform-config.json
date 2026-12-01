@@ -1,6 +1,6 @@
 {
-  "Version": "6.2.0",
-  "Title": "PureAdmin",
+  "Version": "2.2.0",
+  "Title": "Go-Vue-Admin",
   "FixedHeader": true,
   "HiddenSideBar": false,
   "MultiTagsCache": false,

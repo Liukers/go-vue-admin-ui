@@ -39,18 +39,31 @@
 }
 
 .avatar {
-  width: 350px;
-  height: 80px;
+  width: 56px;
+  height: 56px;
+}
+
+/* Logo 与标题横排（原上下堆叠布局） */
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 15px 0;
 }
 
 .login-form h2 {
-  text-transform: uppercase;
   margin: 15px 0;
-  color: #999;
+  color: var(--el-text-color-primary);
   font:
     bold 200% Consolas,
     Monaco,
     monospace;
+}
+
+/* 横排容器内标题去掉垂直间距（需置于 .login-form h2 之后以覆盖其 margin） */
+.login-brand h2 {
+  margin: 0;
 }
 
 @media screen and (max-width: 1180px) {
@@ -69,11 +82,6 @@
 
   .img img {
     width: 360px;
-  }
-
-  .avatar {
-    width: 280px;
-    height: 80px;
   }
 }
 

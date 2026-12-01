@@ -1,31 +1,22 @@
-// 按需引入element-plus
+// 按需引入element-plus（仅注册项目实际用到的组件；新增组件需在此 import + components 数组两处登记）
 import type { App, Component } from "vue";
 import {
-  ElAffix,
-  ElAlert,
   ElAvatar,
   ElBacktop,
   ElBadge,
   ElBreadcrumb,
   ElBreadcrumbItem,
   ElButton,
-  ElButtonGroup,
   ElCard,
   ElCheckbox,
   ElCheckboxGroup,
   ElCol,
   ElConfigProvider,
-  ElContainer,
-  ElAside,
-  ElFooter,
-  ElHeader,
-  ElMain,
   ElDatePicker,
   ElDescriptions,
   ElDescriptionsItem,
   ElDialog,
   ElDivider,
-  ElDrawer,
   ElDropdown,
   ElDropdownItem,
   ElDropdownMenu,
@@ -33,15 +24,11 @@ import {
   ElForm,
   ElFormItem,
   ElIcon,
-  ElImage,
   ElInput,
   ElInputNumber,
-  ElLink,
   ElMenu,
   ElMenuItem,
-  ElMenuItemGroup,
   ElSubMenu,
-  ElPageHeader,
   ElPagination,
   ElPopconfirm,
   ElPopover,
@@ -52,7 +39,6 @@ import {
   ElScrollbar,
   ElSelect,
   ElOption,
-  ElOptionGroup,
   ElSwitch,
   ElTable,
   ElTableColumn,
@@ -61,45 +47,31 @@ import {
   ElTabPane,
   ElTag,
   ElText,
-  ElTimePicker,
   ElTooltip,
   ElTree,
-  ElTreeSelect,
-  ElSegmented,
+  ElUpload,
   ElLoading, // v-loading 指令
-  ElInfiniteScroll, // v-infinite-scroll 指令
-  ElPopoverDirective, // v-popover 指令
   ElMessage, // $message 全局属性对象globalProperties
-  ElMessageBox, // $msgbox、$alert、$confirm、$prompt 全局属性对象globalProperties
-  ElNotification // $notify 全局属性对象globalProperties
+  ElMessageBox // $msgbox、$alert、$confirm、$prompt 全局属性对象globalProperties
 } from "element-plus";
 
 const components = [
-  ElAffix,
-  ElAlert,
   ElAvatar,
   ElBacktop,
   ElBadge,
   ElBreadcrumb,
   ElBreadcrumbItem,
   ElButton,
-  ElButtonGroup,
   ElCard,
   ElCheckbox,
   ElCheckboxGroup,
   ElCol,
   ElConfigProvider,
-  ElContainer,
-  ElAside,
-  ElFooter,
-  ElHeader,
-  ElMain,
   ElDatePicker,
   ElDescriptions,
   ElDescriptionsItem,
   ElDialog,
   ElDivider,
-  ElDrawer,
   ElDropdown,
   ElDropdownItem,
   ElDropdownMenu,
@@ -107,15 +79,11 @@ const components = [
   ElForm,
   ElFormItem,
   ElIcon,
-  ElImage,
   ElInput,
   ElInputNumber,
-  ElLink,
   ElMenu,
   ElMenuItem,
-  ElMenuItemGroup,
   ElSubMenu,
-  ElPageHeader,
   ElPagination,
   ElPopconfirm,
   ElPopover,
@@ -126,7 +94,6 @@ const components = [
   ElScrollbar,
   ElSelect,
   ElOption,
-  ElOptionGroup,
   ElSwitch,
   ElTable,
   ElTableColumn,
@@ -135,21 +102,12 @@ const components = [
   ElTabPane,
   ElTag,
   ElText,
-  ElTimePicker,
   ElTooltip,
   ElTree,
-  ElTreeSelect,
-  ElSegmented
+  ElUpload
 ];
 
-const plugins = [
-  ElLoading,
-  ElInfiniteScroll,
-  ElPopoverDirective,
-  ElMessage,
-  ElMessageBox,
-  ElNotification
-];
+const plugins = [ElLoading, ElMessage, ElMessageBox];
 
 export function useElementPlus(app: App) {
   components.forEach((component: Component) => {

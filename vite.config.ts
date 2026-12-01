@@ -34,6 +34,11 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
           target: VITE_PROXY_TARGET || "http://localhost:8080",
           changeOrigin: true
           // 注意：不添加 rewrite，保留 /api/v1 路径
+        },
+        // 上传文件（头像等）由后端直接提供，开发环境同样代理过去
+        "/uploads": {
+          target: VITE_PROXY_TARGET || "http://localhost:8080",
+          changeOrigin: true
         }
       },
       // 预热文件以提前转换和缓存结果，降低启动期间的初始页面加载时长并防止转换瀑布

@@ -17,9 +17,11 @@
       </div>
       <div class="login-box">
         <div class="login-form">
-          <avatar class="avatar" />
           <Motion>
-            <h2 class="outline-hidden">{{ title }}</h2>
+            <div class="login-brand">
+              <avatar class="avatar" />
+              <h2 class="outline-hidden">{{ title }}</h2>
+            </div>
           </Motion>
 
           <el-form

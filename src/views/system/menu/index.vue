@@ -50,14 +50,10 @@
               <span v-else>-</span>
             </template>
             <template v-else-if="col.slot === 'menuType'">
-              <el-tag :type="getMenuTypeTag(row.menuType)">
-                {{ getMenuTypeLabel(row.menuType) }}
-              </el-tag>
+              <DictTag :list="sys_menu_type" :value="row.menuType" />
             </template>
             <template v-else-if="col.slot === 'status'">
-              <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-                {{ row.status === 1 ? "显示" : "隐藏" }}
-              </el-tag>
+              <DictTag :list="sys_menu_visible" :value="row.status" />
             </template>
             <template v-else-if="col.slot === 'operation'">
               <el-button
@@ -112,15 +108,20 @@
         >
           <el-form-item label="菜单类型" prop="menuType">
             <el-radio-group v-model="formData.menuType">
+              <!-- 选项来自字典 sys_menu_type，值比较保持数字（目录=1 有业务联动） -->
               <el-radio
-                :value="1"
-                :disabled="formData.parentId > 0"
-                :title="formData.parentId > 0 ? '二级菜单不能选择目录' : ''"
+                v-for="d in sys_menu_type"
+                :key="d.value"
+                :value="Number(d.value)"
+                :disabled="Number(d.value) === 1 && formData.parentId > 0"
+                :title="
+                  Number(d.value) === 1 && formData.parentId > 0
+                    ? '二级菜单不能选择目录'
+                    : ''
+                "
               >
-                目录
+                {{ d.label }}
               </el-radio>
-              <el-radio :value="2">菜单</el-radio>
-              <el-radio :value="3">按钮</el-radio>
             </el-radio-group>
             <div
               v-if="formData.parentId > 0"
@@ -200,8 +201,13 @@
           </el-form-item>
           <el-form-item label="状态">
             <el-radio-group v-model="formData.status">
-              <el-radio :value="1">显示</el-radio>
-              <el-radio :value="2">隐藏</el-radio>
+              <el-radio
+                v-for="d in sys_menu_visible"
+                :key="d.value"
+                :value="Number(d.value)"
+              >
+                {{ d.label }}
+              </el-radio>
             </el-radio-group>
           </el-form-item>
         </el-form>
@@ -218,6 +224,8 @@
 import { ref, reactive, onMounted, nextTick, computed } from "vue";
 import { message } from "@/utils/message";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import { useDict } from "@/hooks/useDict";
+import DictTag from "@/components/DictTag/index.vue";
 import {
   getMenuTree,
   createMenu,
@@ -446,19 +454,12 @@ const handleRefresh = () => {
   });
 };
 
-const getMenuTypeLabel = (type: number) => {
-  const map: Record<number, string> = { 1: "目录", 2: "菜单", 3: "按钮" };
-  return map[type] || "未知";
-};
-
-const getMenuTypeTag = (type: number): any => {
-  const map: Record<number, any> = {
-    1: "primary",
-    2: "success",
-    3: "warning"
-  };
-  return map[type] || "";
-};
+// 菜单类型/可见性选项与标签颜色来自数据字典；
+// 类型的表单联动（目录/按钮的字段显隐）保持数字比较，不受字典影响
+const { sys_menu_type, sys_menu_visible } = useDict(
+  "sys_menu_type",
+  "sys_menu_visible"
+);
 
 onMounted(() => {
   fetchData();

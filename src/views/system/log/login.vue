@@ -21,8 +21,12 @@
                   clearable
                   style="width: 110px"
                 >
-                  <el-option label="成功" :value="1" />
-                  <el-option label="失败" :value="2" />
+                  <el-option
+                    v-for="d in sys_log_status"
+                    :key="d.value"
+                    :label="d.label"
+                    :value="Number(d.value)"
+                  />
                 </el-select>
               </el-form-item>
               <el-form-item label="开始时间">
@@ -51,6 +55,14 @@
             <el-button
               v-perms="'system:log:login:clear'"
               type="danger"
+              :disabled="selectedRows.length === 0"
+              @click="handleBatchDelete"
+            >
+              批量删除
+            </el-button>
+            <el-button
+              v-perms="'system:log:login:clear'"
+              type="danger"
               @click="handleClear"
             >
               清空日志
@@ -59,7 +71,16 @@
         </div>
       </template>
 
-      <el-table v-loading="loading" :data="dataList" border stripe row-key="id">
+      <el-table
+        ref="tableRef"
+        v-loading="loading"
+        :data="dataList"
+        border
+        stripe
+        row-key="id"
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="55" />
         <el-table-column
           v-for="col in columns"
           :key="col.prop"
@@ -71,9 +92,7 @@
         >
           <template #default="{ row }">
             <template v-if="col.slot === 'status'">
-              <el-tag :type="row.status === 1 ? 'success' : 'danger'">
-                {{ row.status === 1 ? "成功" : "失败" }}
-              </el-tag>
+              <DictTag :list="sys_log_status" :value="row.status" />
             </template>
             <template v-else-if="col.slot === 'operation'">
               <div class="operation-buttons">
@@ -114,22 +133,28 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from "vue";
+import { reactive, ref } from "vue";
 import { message } from "@/utils/message";
 import { useCrudPage } from "@/hooks/useCrudPage";
+import { useDict } from "@/hooks/useDict";
+import DictTag from "@/components/DictTag/index.vue";
 import {
   getLoginLogList,
   deleteLoginLog,
   clearLoginLog,
+  batchDeleteLoginLog,
   type LoginLogInfo
 } from "@/api/system";
-import { ElMessageBox } from "element-plus";
+import { ElMessageBox, type TableInstance } from "element-plus";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import Delete from "~icons/ep/delete";
 
 defineOptions({
   name: "LoginLog"
 });
+
+// 状态选项/标签颜色均来自数据字典 sys_log_status
+const { sys_log_status } = useDict("sys_log_status");
 
 const searchForm = reactive({
   username: "",
@@ -206,6 +231,34 @@ const handleClear = () => {
     const res = await clearLoginLog();
     if (res.code === 200) {
       message("清空成功", { type: "success" });
+      fetchData();
+    } else {
+      message(res.message, { type: "error" });
+    }
+  });
+};
+
+const tableRef = ref<TableInstance>();
+const selectedRows = ref<LoginLogInfo[]>([]);
+
+const handleSelectionChange = (rows: LoginLogInfo[]) => {
+  selectedRows.value = rows;
+};
+
+const handleBatchDelete = () => {
+  ElMessageBox.confirm(
+    `确定删除选中的 ${selectedRows.value.length} 条登录日志吗？`,
+    "提示",
+    {
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      type: "warning"
+    }
+  ).then(async () => {
+    const res = await batchDeleteLoginLog(selectedRows.value.map(r => r.id));
+    if (res.code === 200) {
+      message("批量删除成功", { type: "success" });
+      tableRef.value?.clearSelection();
       fetchData();
     } else {
       message(res.message, { type: "error" });
