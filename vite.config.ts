@@ -53,11 +53,10 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
       exclude
     },
     build: {
-      // https://cn.vitejs.dev/guide/build.html#browser-compatibility
-      target: "es2015",
+      target: "es2020",
       sourcemap: false,
-      // 当前产物较大，临时将单 chunk 告警阈值提到 4MB，优化后应回落
-      chunkSizeWarningLimit: 4000,
+      // 单 chunk 告警阈值
+      chunkSizeWarningLimit: 1200,
       rollupOptions: {
         input: {
           index: pathResolve("./index.html", import.meta.url)
@@ -66,7 +65,12 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
         output: {
           chunkFileNames: "static/js/[name]-[hash].js",
           entryFileNames: "static/js/[name]-[hash].js",
-          assetFileNames: "static/[ext]/[name]-[hash].[ext]"
+          assetFileNames: "static/[ext]/[name]-[hash].[ext]",
+          manualChunks: {
+            "vendor-element": ["element-plus"],
+            "vendor-vue": ["vue", "vue-router", "pinia", "@vueuse/core"],
+            "vendor-utils": ["axios", "lodash-es", "qs", "dayjs"]
+          }
         }
       }
     },

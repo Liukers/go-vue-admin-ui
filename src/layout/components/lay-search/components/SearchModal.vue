@@ -57,7 +57,6 @@
 </template>
 
 <script setup lang="ts">
-import { match } from "pinyin-pro";
 import { getConfig } from "@/config";
 import { useRouter } from "vue-router";
 import SearchResult from "./SearchResult.vue";
@@ -160,8 +159,18 @@ function flatTree(arr) {
   return res;
 }
 
+// 首次搜索时动态加载，避免进入首屏 chunk
+let pinyinMatch: typeof import("pinyin-pro").match | null = null;
+async function loadPinyinMatch() {
+  if (!pinyinMatch) {
+    pinyinMatch = (await import("pinyin-pro")).match;
+  }
+  return pinyinMatch;
+}
+
 // 查询
-function search() {
+async function search() {
+  const match = await loadPinyinMatch();
   const flatMenusData = flatTree(menusData.value);
   resultOptions.value = flatMenusData.filter(menu =>
     keyword.value
