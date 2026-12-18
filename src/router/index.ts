@@ -148,10 +148,13 @@ router.beforeEach((to: ToRouteType, _from, next) => {
       !isOneOfArray(to.meta?.roles, useUserStoreHook().roles)
     ) {
       next({ path: "/error/403" });
+      // 已重定向，必须 return，否则后续逻辑会再次调用 next 产生重复导航
+      return;
     }
     // 开启隐藏首页后在浏览器地址栏手动输入首页welcome路由则跳转到404页面
     if (VITE_HIDE_HOME === "true" && to.fullPath === "/welcome") {
       next({ path: "/error/404" });
+      return;
     }
     if (_from?.name) {
       // name为超链接

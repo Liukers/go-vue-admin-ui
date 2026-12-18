@@ -209,9 +209,12 @@ const isEditingBuiltIn = computed(
 const rules: FormRules = {
   configKey: [
     { required: true, message: "请输入参数键名", trigger: "blur" },
+    // 对齐后端 SystemConfig.ConfigKey varchar(128)
+    { max: 128, message: "键名最长 128 字符", trigger: "blur" },
     {
-      pattern: /^[a-z0-9]+(\.[a-z0-9]+)*$/,
-      message: "格式为小写字母、数字与点号，如 sys.xxx.yyy",
+      // 与后端放宽后的规则一致：允许大小写字母/数字/点号（内置键含 camelCase，如 sys.login.maxRetry）
+      pattern: /^[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)*$/,
+      message: "格式为字母、数字与点号，如 sys.xxx.yyy",
       trigger: "blur"
     }
   ],

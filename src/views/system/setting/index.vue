@@ -421,10 +421,12 @@ const handleSave = async () => {
       )
     );
     const failed = results.filter(r => r.code !== 200);
+    // 只要日志开关任务成功，后端日志菜单显隐就已变化，即使其他键失败也要清掉旧路由缓存
+    if (results[0]?.code === 200) {
+      storageLocal().removeItem("async-routes");
+    }
     if (failed.length === 0) {
       message("保存成功，请刷新页面以更新菜单", { type: "success" });
-      // 清除路由缓存，下次路由初始化时会重新获取
-      storageLocal().removeItem("async-routes");
       fetchSetting();
     } else {
       message(

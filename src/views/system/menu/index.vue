@@ -53,7 +53,10 @@
               <DictTag :list="sys_menu_type" :value="row.menuType" />
             </template>
             <template v-else-if="col.slot === 'status'">
-              <DictTag :list="sys_menu_visible" :value="row.status" />
+              <DictTag :list="sys_menu_status" :value="row.status" />
+            </template>
+            <template v-else-if="col.slot === 'visible'">
+              <DictTag :list="sys_menu_visible" :value="row.visible" />
             </template>
             <template v-else-if="col.slot === 'operation'">
               <el-button
@@ -202,6 +205,17 @@
           <el-form-item label="状态">
             <el-radio-group v-model="formData.status">
               <el-radio
+                v-for="d in sys_menu_status"
+                :key="d.value"
+                :value="Number(d.value)"
+              >
+                {{ d.label }}
+              </el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="可见性">
+            <el-radio-group v-model="formData.visible">
+              <el-radio
                 v-for="d in sys_menu_visible"
                 :key="d.value"
                 :value="Number(d.value)"
@@ -259,7 +273,8 @@ const formData = reactive<Partial<MenuInfo>>({
   apiPath: "",
   method: "GET",
   sort: 0,
-  status: 1
+  status: 1,
+  visible: 1
 });
 
 const parentMenuOptions = computed(() => {
@@ -324,7 +339,8 @@ const columns = [
   { label: "组件路径", prop: "component", minWidth: 200 },
   { label: "权限标识", prop: "perm", minWidth: 150 },
   { label: "排序", prop: "sort", width: 80 },
-  { label: "状态", prop: "status", width: 100, slot: "status" },
+  { label: "状态", prop: "status", width: 90, slot: "status" },
+  { label: "可见性", prop: "visible", width: 90, slot: "visible" },
   { label: "操作", fixed: "right", width: 220, slot: "operation" }
 ];
 
@@ -442,6 +458,7 @@ const resetForm = () => {
   formData.method = "GET";
   formData.sort = 0;
   formData.status = 1;
+  formData.visible = 1;
 
   formRef.value?.resetFields();
 };
@@ -454,10 +471,11 @@ const handleRefresh = () => {
   });
 };
 
-// 菜单类型/可见性选项与标签颜色来自数据字典；
+// 菜单类型/状态/可见性选项与标签颜色来自数据字典；
 // 类型的表单联动（目录/按钮的字段显隐）保持数字比较，不受字典影响
-const { sys_menu_type, sys_menu_visible } = useDict(
+const { sys_menu_type, sys_menu_status, sys_menu_visible } = useDict(
   "sys_menu_type",
+  "sys_menu_status",
   "sys_menu_visible"
 );
 

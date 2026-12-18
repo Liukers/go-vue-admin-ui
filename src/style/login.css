@@ -46,10 +46,12 @@
 /* Logo 与标题横排（原上下堆叠布局） */
 .login-brand {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
   gap: 16px;
   margin: 15px 0;
+  white-space: nowrap;
 }
 
 .login-form h2 {
@@ -78,6 +80,11 @@
   .login-form h2 {
     font-size: 2.4rem;
     margin: 8px 0;
+  }
+
+  /* 窄屏下 .login-form h2 特异性更高，需显式恢复横排标题无垂直间距 */
+  .login-brand h2 {
+    margin: 0;
   }
 
   .img img {
