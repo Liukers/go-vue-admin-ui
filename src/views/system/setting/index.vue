@@ -58,6 +58,26 @@
                     账号锁定后自动解锁的等待分钟数（1-1440）
                   </div>
                 </el-form-item>
+                <el-form-item label="登录 IP 白名单">
+                  <el-input
+                    v-model="commonForm.ipWhitelist"
+                    type="textarea"
+                    :rows="2"
+                    placeholder="每行一个 IP 或 CIDR，留空表示不限制"
+                  />
+                  <div class="form-tip">
+                    例如 127.0.0.1、192.168.1.0/24、::1；仅名单内地址可登录
+                  </div>
+                </el-form-item>
+                <el-form-item label="登录 IP 黑名单">
+                  <el-input
+                    v-model="commonForm.ipBlacklist"
+                    type="textarea"
+                    :rows="2"
+                    placeholder="每行一个 IP 或 CIDR，留空表示不限制"
+                  />
+                  <div class="form-tip">优先级高于白名单，命中后拒绝登录</div>
+                </el-form-item>
               </el-form>
 
               <el-divider content-position="left">验证码</el-divider>
@@ -233,6 +253,8 @@ const handleTabChange = (name: string | number) => {
 const CONFIG_KEYS = {
   maxRetry: "sys.login.maxRetry",
   lockMinutes: "sys.login.lockMinutes",
+  ipWhitelist: "sys.login.ipWhitelist",
+  ipBlacklist: "sys.login.ipBlacklist",
   captchaLength: "sys.captcha.length",
   captchaTtlMinutes: "sys.captcha.ttlMinutes",
   uploadMaxSizeMB: "sys.upload.maxSizeMB",
@@ -249,6 +271,8 @@ const commonForm = reactive({
   updatedAt: "",
   maxRetry: 5,
   lockMinutes: 30,
+  ipWhitelist: "",
+  ipBlacklist: "",
   captchaLength: 4,
   captchaTtlMinutes: 5,
   uploadMaxSizeMB: 2,
@@ -268,7 +292,7 @@ const toNum = (v: string | undefined, def: number) => {
 const fetchSetting = async () => {
   loading.value = true;
   try {
-    // 一次批量读 9 个配置键 + 原有 /settings 两个开关
+    // 一次批量读 11 个配置键 + 原有 /settings 两个开关
     const [settingRes, valuesRes] = await Promise.all([
       getSystemSetting(),
       getConfigValues(Object.values(CONFIG_KEYS))
@@ -288,6 +312,8 @@ const fetchSetting = async () => {
       );
       commonForm.maxRetry = toNum(map.get(CONFIG_KEYS.maxRetry), 5);
       commonForm.lockMinutes = toNum(map.get(CONFIG_KEYS.lockMinutes), 30);
+      commonForm.ipWhitelist = map.get(CONFIG_KEYS.ipWhitelist) ?? "";
+      commonForm.ipBlacklist = map.get(CONFIG_KEYS.ipBlacklist) ?? "";
       commonForm.captchaLength = toNum(map.get(CONFIG_KEYS.captchaLength), 4);
       commonForm.captchaTtlMinutes = toNum(
         map.get(CONFIG_KEYS.captchaTtlMinutes),
@@ -328,7 +354,7 @@ const handleSave = async () => {
   }
   saving.value = true;
   try {
-    // 开关走 /settings，其余 9 个键逐键写入（值统一 String() 转换）；
+    // 开关走 /settings，其余 11 个键逐键写入（值统一 String() 转换）；
     // 并发提交，任一失败都收集起来并指出具体失败的键
     const tasks: {
       label: string;
@@ -354,6 +380,16 @@ const handleSave = async () => {
             CONFIG_KEYS.lockMinutes,
             String(commonForm.lockMinutes)
           )
+      },
+      {
+        label: CONFIG_KEYS.ipWhitelist,
+        run: () =>
+          updateConfigByKey(CONFIG_KEYS.ipWhitelist, commonForm.ipWhitelist)
+      },
+      {
+        label: CONFIG_KEYS.ipBlacklist,
+        run: () =>
+          updateConfigByKey(CONFIG_KEYS.ipBlacklist, commonForm.ipBlacklist)
       },
       {
         label: CONFIG_KEYS.captchaLength,

@@ -95,7 +95,7 @@ export const useUserStore = defineStore("pure-user", {
               const permissions = res.data.userInfo.perms ?? [];
 
               const tokenData = {
-                accessToken: res.data.token,
+                accessToken: res.data.accessToken,
                 expires: res.data.expiresAt * 1000, // 时间戳（毫秒）
                 refreshToken: res.data.refreshToken,
                 refreshExpires: res.data.refreshExpiresAt * 1000,
@@ -153,7 +153,7 @@ export const useUserStore = defineStore("pure-user", {
               const oldToken = getToken() || {};
               const tokenData = {
                 ...oldToken,
-                accessToken: res.data.token || data.accessToken,
+                accessToken: res.data.accessToken || data.accessToken,
                 refreshToken: res.data.refreshToken || data.refreshToken,
                 refreshExpires: res.data.refreshExpiresAt
                   ? res.data.refreshExpiresAt * 1000

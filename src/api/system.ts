@@ -40,7 +40,8 @@ export type UserInfo = {
 };
 
 export type LoginResult = {
-  token: string;
+  // 访问接口使用的 token（登录/刷新响应字段名与前端内部 accessToken 对齐）
+  accessToken: string;
   expiresAt: number;
   refreshToken: string;
   refreshExpiresAt: number;
@@ -654,6 +655,7 @@ export type LoginLogInfo = {
   location: string;
   browser: string;
   os: string;
+  userAgent: string;
   status: number; // 1成功 2失败
   message: string;
   createdAt: string;
@@ -672,6 +674,21 @@ export const getOperationLogList = (params?: {
     "get",
     "/v1/system/operation-logs",
     { params }
+  );
+};
+
+// 导出操作日志 Excel（沿用列表筛选条件）
+export const exportOperationLogs = (params?: {
+  username?: string;
+  status?: number;
+  startTime?: string;
+  endTime?: string;
+}) => {
+  return http.request<Blob>(
+    "get",
+    "/v1/system/operation-logs/export",
+    { params },
+    { responseType: "blob" }
   );
 };
 
@@ -715,6 +732,21 @@ export const getLoginLogList = (params?: {
   );
 };
 
+// 导出登录日志 Excel（沿用列表筛选条件）
+export const exportLoginLogs = (params?: {
+  username?: string;
+  status?: number;
+  startTime?: string;
+  endTime?: string;
+}) => {
+  return http.request<Blob>(
+    "get",
+    "/v1/system/login-logs/export",
+    { params },
+    { responseType: "blob" }
+  );
+};
+
 // 删除登录日志
 export const deleteLoginLog = (id: number) => {
   return http.request<Result<null>>("delete", `/v1/system/login-logs/${id}`);
@@ -732,4 +764,159 @@ export const batchDeleteLoginLog = (ids: number[]) => {
   return http.request<Result<null>>("delete", "/v1/system/login-logs/batch", {
     data: { ids }
   });
+};
+
+// ==================== 定时任务 ====================
+export type TaskInfo = {
+  id: number;
+  taskKey: string;
+  taskName: string;
+  cronExpr: string;
+  status: number; // 1启用 2禁用
+  builtIn: number | boolean;
+  remark: string;
+  lastRunAt: string;
+  lastStatus: number; // 0未执行 1成功 2失败
+  lastMessage: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type TaskRegistryItem = {
+  taskKey: string;
+  taskName: string;
+};
+
+export type TaskLogInfo = {
+  id: number;
+  taskKey: string;
+  taskName: string;
+  triggerType: number; // 1定时 2手动
+  status: number; // 1成功 2失败 3运行中
+  message: string;
+  durationMs: number;
+  startedAt: string;
+  finishedAt: string;
+  createdAt: string;
+};
+
+// 获取定时任务列表
+export const getTaskList = (params?: {
+  page?: number;
+  pageSize?: number;
+  keyword?: string;
+}) => {
+  return http.request<PageResult<TaskInfo>>("get", "/v1/system/tasks", {
+    params
+  });
+};
+
+// 获取代码中已注册的可执行任务
+export const getTaskRegistry = () => {
+  return http.request<Result<TaskRegistryItem[]>>(
+    "get",
+    "/v1/system/tasks/registry"
+  );
+};
+
+// 创建定时任务
+export const createTask = (data: {
+  taskKey: string;
+  cronExpr: string;
+  status?: number;
+  remark?: string;
+}) => {
+  return http.request<Result<null>>("post", "/v1/system/tasks", { data });
+};
+
+// 更新定时任务（内置禁改 taskKey）
+export const updateTask = (
+  id: number,
+  data: { taskKey?: string; cronExpr: string; status?: number; remark?: string }
+) => {
+  return http.request<Result<null>>("put", `/v1/system/tasks/${id}`, {
+    data
+  });
+};
+
+// 删除定时任务（内置拒绝）
+export const deleteTask = (id: number) => {
+  return http.request<Result<null>>("delete", `/v1/system/tasks/${id}`);
+};
+
+// 手动立即执行任务（异步触发，结果稍后到执行日志查看）
+export const runTask = (id: number) => {
+  return http.request<Result<null>>("post", `/v1/system/tasks/${id}/run`);
+};
+
+// 获取任务执行日志
+export const getTaskLogList = (params?: {
+  page?: number;
+  pageSize?: number;
+  taskKey?: string;
+}) => {
+  return http.request<PageResult<TaskLogInfo>>("get", "/v1/system/tasks/logs", {
+    params
+  });
+};
+
+// ==================== 备份恢复 ====================
+export type BackupInfo = {
+  id: number;
+  fileName: string;
+  filePath: string;
+  fileSize: number;
+  status: number; // 1成功 2失败
+  message: string;
+  triggerType: number; // 1手动 2定时 3恢复前安全备份
+  createdAt: string;
+};
+
+// 获取备份记录列表
+export const getBackupList = (params?: {
+  page?: number;
+  pageSize?: number;
+}) => {
+  return http.request<PageResult<BackupInfo>>("get", "/v1/system/backups", {
+    params
+  });
+};
+
+// 获取备份与恢复操作记录（复用系统操作日志）
+export const getBackupOperationList = (params?: {
+  page?: number;
+  pageSize?: number;
+}) => {
+  return http.request<PageResult<OperationLogInfo>>(
+    "get",
+    "/v1/system/backups/operations",
+    { params }
+  );
+};
+
+// 立即创建备份（同步执行，耗时与库大小相关）
+export const createBackup = () => {
+  return http.request<Result<BackupInfo>>("post", "/v1/system/backups");
+};
+
+// 下载备份文件（.sql 附件流；走 http 实例自动携带 Authorization 与续期逻辑）
+export const downloadBackup = (id: number) => {
+  return http.request<Blob>(
+    "get",
+    `/v1/system/backups/${id}/download`,
+    {},
+    {
+      responseType: "blob"
+    }
+  );
+};
+
+// 删除备份（文件 + 记录）
+export const deleteBackup = (id: number) => {
+  return http.request<Result<null>>("delete", `/v1/system/backups/${id}`);
+};
+
+// 恢复备份（危险操作：后端会先自动备份当前库，同步执行）
+export const restoreBackup = (id: number) => {
+  return http.request<Result<null>>("post", `/v1/system/backups/${id}/restore`);
 };

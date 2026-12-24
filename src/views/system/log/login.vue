@@ -53,6 +53,14 @@
               </el-form-item>
             </el-form>
             <el-button
+              v-perms="'system:log:login:view'"
+              :icon="useRenderIcon(Download)"
+              :loading="exporting"
+              @click="handleExport"
+            >
+              导出 Excel
+            </el-button>
+            <el-button
               v-perms="'system:log:login:clear'"
               type="danger"
               :disabled="selectedRows.length === 0"
@@ -140,6 +148,7 @@ import { useDict } from "@/hooks/useDict";
 import DictTag from "@/components/DictTag/index.vue";
 import {
   getLoginLogList,
+  exportLoginLogs,
   deleteLoginLog,
   clearLoginLog,
   batchDeleteLoginLog,
@@ -147,7 +156,9 @@ import {
 } from "@/api/system";
 import { ElMessageBox, type TableInstance } from "element-plus";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import { assertDownloadBlob, saveBlobAs } from "@/utils/download";
 import Delete from "~icons/ep/delete";
+import Download from "~icons/ep/download";
 
 defineOptions({
   name: "LoginLog"
@@ -191,11 +202,35 @@ const columns = [
   { label: "登录地点", prop: "location", minWidth: 120 },
   { label: "浏览器", prop: "browser", minWidth: 150 },
   { label: "操作系统", prop: "os", minWidth: 120 },
+  {
+    label: "原始 User-Agent",
+    prop: "userAgent",
+    minWidth: 200,
+    showOverflowTooltip: true
+  },
   { label: "状态", prop: "status", width: 80, slot: "status" },
   { label: "消息", prop: "message", minWidth: 150 },
   { label: "登录时间", prop: "createdAt", minWidth: 160 },
   { label: "操作", fixed: "right", width: 100, slot: "operation" }
 ];
+
+const exporting = ref(false);
+const handleExport = async () => {
+  exporting.value = true;
+  try {
+    const blob = await assertDownloadBlob(
+      await exportLoginLogs({
+        username: searchForm.username || undefined,
+        status: searchForm.status,
+        startTime: searchForm.startTime || undefined,
+        endTime: searchForm.endTime || undefined
+      })
+    );
+    saveBlobAs(blob, `登录日志_${Date.now()}.xlsx`);
+  } finally {
+    exporting.value = false;
+  }
+};
 
 const handleReset = () => {
   searchForm.username = "";

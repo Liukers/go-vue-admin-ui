@@ -60,6 +60,7 @@ go-vue-admin 的后台管理前端：基于 [pure-admin-thin](https://github.com
 - **动态路由**：`src/router/utils.ts:195` `initRouter` → `src/api/routes.ts:29` `GET /v1/system/routes` → `handleAsyncRoutes`（`utils.ts:154`）把后端路由映射到 `import.meta.glob` 的页面组件（`src/router/index.ts:40`）。
 - **路由守卫判据**：`src/router/index.ts:116` `beforeEach`——`multipleTabsKey` cookie + `user-info`（localStorage）双重判据；白名单只有 `/login`（`index.ts:112`）。**陷阱：刷新时 beforeEach 可能触发两次，判断逻辑务必放在 `to.name` 存在的分支里**（`index.ts:199` 注释）。
 - **记住我**：`REMEMBER_KEY = "user-remember"`（`user.ts:26`）持久化 `isRemembered`/`loginDay`（默认 7 天）；TOKEN cookie 生命周期：未勾选随 refreshToken，勾选取 `min(loginDay, refreshExpires)`（`auth.ts:71-87`）。登录页 UI 文案"7天免登录"在 `src/views/login/index.vue:97`。
+- **通知公告**：`src/api/notice.ts`；管理页 `src/views/system/notice/`；顶栏 `layout/components/lay-notice/` 使用真实公告与未读数，45 秒轮询、隐藏暂停、恢复立即刷新，打开面板加载最近 20 条，单条/全部已读。
 
 ## 6. 改 XX 功能先读这些文件
 

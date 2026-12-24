@@ -4,7 +4,7 @@
   <p>基于 Vue 3 + Element Plus 的轻量级 RBAC 后台管理前端</p>
   <p>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
-    <img src="https://img.shields.io/badge/release-v2.2.0-blue" alt="Release" />
+    <img src="https://img.shields.io/badge/release-v2.3.0-blue" alt="Release" />
     <img src="https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white" alt="Vue" />
     <img src="https://img.shields.io/badge/Element%20Plus-2.11-409EFF" alt="Element Plus" />
   </p>
@@ -56,7 +56,13 @@ flowchart LR
 - ✅ 用户管理增强（账户解锁、批量删除/启停用）
 - ✅ 头像上传与裁剪（vue-cropper，256×256 导出）
 - ✅ 示例模块（demo 文章管理，二开模板页）
+- ✅ 定时任务管理（任务挂载/CRON 配置/启停/手动执行/执行日志抽屉）
+- ✅ 备份恢复（手动备份/下载/恢复前自动安全备份/操作记录/删除）
+- ✅ 通知公告消息中心（公告管理 + 顶栏未读铃铛 + 单条/全部已读 + 45 秒轮询）
+- ✅ 日志 Excel 导出（操作/登录日志按筛选条件导出 XLSX）
 - ✅ 登录验证码（支持刷新）
+- ✅ 登录 IP 黑白名单（支持 IPv4/IPv6 地址与 CIDR，黑名单优先）
+- ✅ 登录日志客户端审计（原始 User-Agent、Chromium/Postman/curl/WebView 等识别）
 - ✅ 统一错误码与错误边界处理
 - ✅ 共享表单校验规则
 
@@ -245,7 +251,7 @@ pnpm dev  # 启动前端 (端口 8848)
     "code": 200,
     "message": "success",
     "data": {
-      "token": "{accessToken}",
+      "accessToken": "{accessToken}",
       "expiresAt": 1893456000,
       "refreshToken": "{refreshToken}",
       "refreshExpiresAt": 1894056000

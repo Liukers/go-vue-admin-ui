@@ -53,6 +53,14 @@
               </el-form-item>
             </el-form>
             <el-button
+              v-perms="'system:log:operation:view'"
+              :icon="useRenderIcon(Download)"
+              :loading="exporting"
+              @click="handleExport"
+            >
+              导出 Excel
+            </el-button>
+            <el-button
               v-perms="'system:log:operation:clear'"
               type="danger"
               :disabled="selectedRows.length === 0"
@@ -220,6 +228,7 @@ import { useDict } from "@/hooks/useDict";
 import DictTag from "@/components/DictTag/index.vue";
 import {
   getOperationLogList,
+  exportOperationLogs,
   deleteOperationLog,
   clearOperationLog,
   batchDeleteOperationLog,
@@ -227,8 +236,10 @@ import {
 } from "@/api/system";
 import { ElMessageBox, type TableInstance } from "element-plus";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import { assertDownloadBlob, saveBlobAs } from "@/utils/download";
 import Eye from "~icons/ri/eye-line";
 import Delete from "~icons/ep/delete";
+import Download from "~icons/ep/download";
 
 defineOptions({
   name: "OperationLog"
@@ -277,6 +288,24 @@ const columns = [
   { label: "操作时间", prop: "createdAt", minWidth: 160 },
   { label: "操作", fixed: "right", width: 160, slot: "operation" }
 ];
+
+const exporting = ref(false);
+const handleExport = async () => {
+  exporting.value = true;
+  try {
+    const blob = await assertDownloadBlob(
+      await exportOperationLogs({
+        username: searchForm.username || undefined,
+        status: searchForm.status,
+        startTime: searchForm.startTime || undefined,
+        endTime: searchForm.endTime || undefined
+      })
+    );
+    saveBlobAs(blob, `操作日志_${Date.now()}.xlsx`);
+  } finally {
+    exporting.value = false;
+  }
+};
 
 const handleReset = () => {
   searchForm.username = "";
